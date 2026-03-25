@@ -1,0 +1,12 @@
+# ── COPY THIS FILE and fill in the 4 fields below ────────────────────────────
+# Everything else is inherited from apps/_chart/ml-model/values.yaml
+
+app:
+  name: YOUR_MODEL_NAME          # e.g., churn-predictor
+  team: mlops
+
+image:
+  repository: ghcr.io/YOUR_GITHUB_USERNAME/YOUR_MODEL_NAME
+
+mlflow:
+  modelName: "YOUR_MODEL_NAME"   # must match registered name in MLflow Registry

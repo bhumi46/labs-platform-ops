@@ -1,0 +1,50 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# MLflow — Shared Experiment Tracking + Model Registry
+#
+# WHY PostgreSQL backend (not file-based):
+#   File-based (./mlruns) = data lost when pod restarts (pods are ephemeral)
+#   PostgreSQL = data persists, survives pod restarts, supports multiple replicas
+#
+# WHY MinIO for artifacts:
+#   Local disk = gone on pod restart
+#   MinIO = S3-compatible, runs in-cluster, swap for real S3 in production
+# ──────────────────────────────────────────────────────────────────────────────
+
+# Uses community Helm chart: community-charts/mlflow
+# Add repo: helm repo add community-charts https://community-charts.github.io/helm-charts
+
+image:
+  repository: ghcr.io/mlflow/mlflow
+  tag: v2.13.0
+
+service:
+  type: ClusterIP
+  port: 5000
+
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod   # auto TLS
+
+# PostgreSQL backend — MLflow stores run metadata here
+# Credentials fetched from AWS Secrets Manager via ExternalSecret (not hardcoded)
+backendStore:
+  postgres:
+    host: postgresql.mlops-platform.svc.cluster.local
+    port: 5432
+    database: mlflow
+    # Secret created by ExternalSecret operator — not stored in Git
+    existingSecret: mlflow-db-credentials
+    existingSecretUsernameKey: username
+    existingSecretPasswordKey: password
+
+# MinIO artifact store — model files, DVC data
+artifactRoot:
+  s3:
+    bucket: mlflow-artifacts
+    # MinIO endpoint (in-cluster S3-compatible)
+    endpointUrl: "http://minio.mlops-platform.svc.cluster.local:9000"
+    existingSecret: minio-credentials
+    existingSecretAccessKeyKey: access-key
+    existingSecretSecretKeyKey: secret-key

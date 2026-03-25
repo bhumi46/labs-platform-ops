@@ -1,0 +1,13 @@
+# Staging overrides — smaller resources, debug logging
+replicaCount: 1
+
+ingress:
+  host: "mlflow.staging.yourdomain.com"
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"

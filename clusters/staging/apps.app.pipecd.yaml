@@ -1,0 +1,21 @@
+# Layer 0 → Layer 3 link
+# Manages all ML model apps on the staging cluster.
+# New model added in apps/ → this app picks it up automatically.
+apiVersion: pipecd.dev/v1beta1
+kind: KubernetesApp
+spec:
+  name: apps-staging
+  labels:
+    layer: apps
+    env: staging
+  input:
+    helmChart:
+      path: apps/_chart/ml-model
+    helmOptions:
+      valueFiles:
+        - apps/house-price-predictor/values.yaml
+        - apps/house-price-predictor/values-staging.yaml
+    autoRollback: true
+  pipeline:
+    stages:
+      - name: K8S_SYNC

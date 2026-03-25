@@ -1,0 +1,21 @@
+# Layer 0 → Layer 3 link
+# Manages all ML model apps on the production cluster.
+# New model added in apps/ → this app picks it up automatically.
+apiVersion: pipecd.dev/v1beta1
+kind: KubernetesApp
+spec:
+  name: apps-production
+  labels:
+    layer: apps
+    env: production
+  input:
+    helmChart:
+      path: apps/_chart/ml-model
+    helmOptions:
+      valueFiles:
+        - apps/house-price-predictor/values.yaml
+        - apps/house-price-predictor/values-production.yaml
+    autoRollback: true
+  pipeline:
+    stages:
+      - name: K8S_SYNC

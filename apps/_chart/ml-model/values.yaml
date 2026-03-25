@@ -1,0 +1,73 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# values.yaml — DEFAULT values for the ml-model Helm chart
+#
+# These are the DEFAULTS. Each app overrides only what it needs in:
+#   apps/<model-name>/helm/values-staging.yaml
+#   apps/<model-name>/helm/values-production.yaml
+#
+# Think of this like a base class in OOP — apps inherit and override.
+# ──────────────────────────────────────────────────────────────────────────────
+
+# ── App identity ──────────────────────────────────────────────────────────────
+app:
+  name: ml-model          # OVERRIDE THIS in your app's values.yaml
+  team: mlops
+
+# ── Container image ───────────────────────────────────────────────────────────
+# The tag is updated automatically by GitHub Actions CI
+image:
+  repository: ghcr.io/YOUR_GITHUB_USERNAME/ml-model   # OVERRIDE THIS
+  tag: latest          # Auto-updated by CI (sha-abc1234)
+  pullPolicy: IfNotPresent
+
+# ── Replicas ──────────────────────────────────────────────────────────────────
+replicaCount: 2
+
+# ── Resource limits ───────────────────────────────────────────────────────────
+resources:
+  requests:
+    cpu: "100m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+# ── Service ───────────────────────────────────────────────────────────────────
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+# ── Ingress ───────────────────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  host: "ml-model.yourdomain.com"   # OVERRIDE THIS per environment
+  annotations:
+    kubernetes.io/ingress.class: nginx
+
+# ── Horizontal Pod Autoscaler ─────────────────────────────────────────────────
+hpa:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5
+  cpuUtilization: 70
+  memoryUtilization: 80
+
+# ── Health checks ─────────────────────────────────────────────────────────────
+healthCheck:
+  path: /health
+  initialDelaySeconds: 15
+  periodSeconds: 30
+
+# ── MLflow configuration (passed as env vars to the container) ────────────────
+mlflow:
+  trackingUri: "http://mlflow.platform.svc.cluster.local:5000"
+  modelName: "ml-model"        # OVERRIDE THIS — must match MLflow Registry name
+  modelStage: "Production"
+
+# ── Namespace ─────────────────────────────────────────────────────────────────
+namespace: mlops-production   # OVERRIDE THIS per environment
+
+# ── Extra environment variables ───────────────────────────────────────────────
+extraEnv:
+  LOG_LEVEL: "INFO"

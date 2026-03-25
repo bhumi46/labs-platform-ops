@@ -1,0 +1,31 @@
+apiVersion: pipecd.dev/v1beta1
+kind: KubernetesApp
+spec:
+  name: YOUR_MODEL_NAME-production
+  labels:
+    env: production
+    team: mlops
+    model: YOUR_MODEL_NAME
+  input:
+    helmChart:
+      path: apps/_chart/ml-model
+    helmOptions:
+      valueFiles:
+        - apps/YOUR_MODEL_NAME/values.yaml
+        - apps/YOUR_MODEL_NAME/values-production.yaml
+    autoRollback: true
+  pipeline:
+    stages:
+      - name: K8S_CANARY_ROLLOUT
+        desc: "Deploy 20% canary"
+        with:
+          replicas: 20%
+      - name: WAIT_APPROVAL
+        desc: "Review canary metrics"
+        with:
+          timeout: 6h
+          minApproverCount: 1
+      - name: K8S_PRIMARY_ROLLOUT
+        desc: "Full rollout"
+      - name: K8S_CANARY_CLEAN
+        desc: "Remove canary pods"

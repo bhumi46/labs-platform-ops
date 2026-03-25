@@ -1,0 +1,19 @@
+# Staging overrides
+# ⚠️  image.tag is AUTO-UPDATED by GitHub Actions CI on every PR push.
+
+namespace: mlops-staging
+
+image:
+  tag: latest    # AUTO-UPDATED: sha-xxxxxxx
+
+replicaCount: 1
+
+ingress:
+  host: "staging.YOUR_MODEL_NAME.yourdomain.com"
+
+mlflow:
+  modelStage: "Staging"
+
+hpa:
+  minReplicas: 1
+  maxReplicas: 2

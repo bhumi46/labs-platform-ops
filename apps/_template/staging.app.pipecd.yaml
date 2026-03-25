@@ -1,0 +1,20 @@
+apiVersion: pipecd.dev/v1beta1
+kind: KubernetesApp
+spec:
+  name: YOUR_MODEL_NAME-staging
+  labels:
+    env: staging
+    team: mlops
+    model: YOUR_MODEL_NAME
+  input:
+    helmChart:
+      path: apps/_chart/ml-model
+    helmOptions:
+      valueFiles:
+        - apps/YOUR_MODEL_NAME/values.yaml
+        - apps/YOUR_MODEL_NAME/values-staging.yaml
+    autoRollback: true
+  pipeline:
+    stages:
+      - name: K8S_SYNC
+        desc: "Deploy to staging"

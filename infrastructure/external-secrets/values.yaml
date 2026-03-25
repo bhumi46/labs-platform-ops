@@ -1,0 +1,9 @@
+# Helm values for External Secrets Operator
+# Install: helm install external-secrets external-secrets/external-secrets -f this-file.yaml
+installCRDs: true
+serviceAccount:
+  create: true
+  name: external-secrets-sa
+  annotations:
+    # IRSA: bind to AWS IAM role that has SecretsManager read access
+    eks.amazonaws.com/role-arn: "arn:aws:iam::ACCOUNT_ID:role/external-secrets-role"

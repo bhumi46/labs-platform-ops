@@ -1,0 +1,20 @@
+# Production overrides — HA, larger resources
+replicaCount: 2    # 2 replicas for high availability
+
+ingress:
+  host: "mlflow.yourdomain.com"
+
+resources:
+  requests:
+    cpu: "200m"
+    memory: "512Mi"
+  limits:
+    cpu: "1000m"
+    memory: "1Gi"
+
+# ExternalSecret to create mlflow-db-credentials from AWS Secrets Manager
+externalSecrets:
+  enabled: true
+  secretStore: aws-secrets-manager
+  dbSecretPath: "mlops/production/mlflow-db"       # path in AWS SM
+  minioSecretPath: "mlops/production/minio-creds"  # path in AWS SM

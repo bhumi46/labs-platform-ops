@@ -1,0 +1,44 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# MinIO — S3-compatible Object Storage
+#
+# Used by:
+#   - MLflow: stores model artifacts (model.pkl, scaler.pkl)
+#   - DVC: stores versioned data files (housing.csv, train.csv)
+#
+# In production: replace MinIO with real AWS S3 by just changing the endpoint URL
+# in platform/mlflow/values.yaml — no code changes needed.
+#
+# Install: helm install minio minio/minio -f values.yaml
+# ──────────────────────────────────────────────────────────────────────────────
+
+mode: standalone    # Use "distributed" for production HA
+
+# Credentials fetched from AWS Secrets Manager — NOT hardcoded here
+existingSecret: minio-credentials
+
+persistence:
+  enabled: true
+  size: 50Gi
+
+service:
+  type: ClusterIP
+  port: 9000
+
+consoleService:
+  type: ClusterIP
+  port: 9001
+
+# Buckets created automatically on startup
+buckets:
+  - name: mlflow-artifacts
+    policy: none
+  - name: dvc-store
+    policy: none
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "1Gi"

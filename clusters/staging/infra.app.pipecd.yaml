@@ -1,0 +1,17 @@
+# Layer 0 → Layer 1 link
+# This tells PipeCD to manage all infrastructure/ resources on the staging cluster.
+# PipeCD applies infrastructure BEFORE platform and apps (dependency order).
+apiVersion: pipecd.dev/v1beta1
+kind: KubernetesApp
+spec:
+  name: infra-staging
+  labels:
+    layer: infrastructure
+    env: staging
+  input:
+    kustomizationPath: infrastructure/namespaces
+    autoRollback: true
+  pipeline:
+    stages:
+      - name: K8S_SYNC
+        desc: "Apply cluster infrastructure (namespaces, cert-manager, ingress)"

@@ -1,0 +1,21 @@
+# Layer 0 → Layer 2 link
+# Manages shared ML platform services (MLflow, MinIO, Monitoring) on production.
+apiVersion: pipecd.dev/v1beta1
+kind: KubernetesApp
+spec:
+  name: platform-production
+  labels:
+    layer: platform
+    env: production
+  input:
+    helmChart:
+      path: platform/mlflow
+    helmOptions:
+      valueFiles:
+        - platform/mlflow/values.yaml
+        - platform/mlflow/values-production.yaml
+    autoRollback: true
+  pipeline:
+    stages:
+      - name: K8S_SYNC
+        desc: "Deploy shared platform services (MLflow, MinIO, Monitoring)"

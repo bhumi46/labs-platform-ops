@@ -1,0 +1,19 @@
+# Production overrides
+# ⚠️  image.tag is AUTO-UPDATED by GitHub Actions CI when PR merges to main.
+
+namespace: mlops-production
+
+image:
+  tag: latest    # AUTO-UPDATED: sha-xxxxxxx
+
+replicaCount: 3
+
+ingress:
+  host: "YOUR_MODEL_NAME.yourdomain.com"
+
+mlflow:
+  modelStage: "Production"
+
+hpa:
+  minReplicas: 2
+  maxReplicas: 10

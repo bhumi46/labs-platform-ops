@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-03-19" agent="Claude Code" version="21.0" type="device">
+  <diagram id="mlops-arch" name="MLOps Platform Architecture">
+    <mxGraphModel dx="1654" dy="1169" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- ROW 1 — DEVELOPER + GITHUB CI/CD                                  -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <!-- Developer -->
+        <mxCell id="10" value="👨‍💻 Developer" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="30" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="Edit model code&#xa;or params.yaml&#xa;→ Open PR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" vertex="1" parent="10">
+          <mxGeometry x="10" y="38" width="140" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- GitHub Model Repo -->
+        <mxCell id="20" value="📦 GitHub — house-price-predictor repo" style="swimlane;startSize=28;fillColor=#f0f0f0;strokeColor=#444444;fontStyle=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="230" y="30" width="180" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="Pull Request&#xa;Review + Checks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f0f0;strokeColor=#444444;fontSize=10;" vertex="1" parent="20">
+          <mxGeometry x="10" y="38" width="160" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- GitHub Actions CI -->
+        <mxCell id="30" value="⚙️ GitHub Actions — CI Pipeline (.github/workflows/ci.yml)" style="swimlane;startSize=28;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="460" y="20" width="760" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="31" value="1️⃣ Lint + Test&#xa;black / flake8&#xa;pytest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="30">
+          <mxGeometry x="10" y="38" width="155" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="32" value="2️⃣ dvc repro&#xa;train + evaluate&#xa;quality gates" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="30">
+          <mxGeometry x="180" y="38" width="155" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="33" value="3️⃣ docker build&#xa;+ push image&#xa;ghcr.io" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="30">
+          <mxGeometry x="350" y="38" width="155" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="34" value="4️⃣ update-image-tag.sh&#xa;commit sha-abc → sha-new&#xa;into GitOps repo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;fontStyle=1;" vertex="1" parent="30">
+          <mxGeometry x="520" y="38" width="220" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- CI inner arrows -->
+        <mxCell id="e_ci1" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="31" target="32" parent="30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ci2" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="32" target="33" parent="30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ci3" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="33" target="34" parent="30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- GHCR -->
+        <mxCell id="40" value="🗄️ GHCR Container Registry&#xa;ghcr.io/org/house-price-predictor&#xa;Tagged: :sha-abc :latest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="40" width="260" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- ROW 2 — GITOPS REPO (4-Layer)                                     -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <mxCell id="50" value="🗂️ mlops-platform-gitops   —   Git = Single Source of Truth   —   Owner: Platform / SRE / ML Eng teams" style="swimlane;startSize=30;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="210" width="1510" height="250" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 0 -->
+        <mxCell id="51" value="Layer 0 — clusters/" style="swimlane;startSize=22;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontSize=10;" vertex="1" parent="50">
+          <mxGeometry x="10" y="38" width="340" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="511" value="Owner: Platform / SRE  |  Changes: only when adding a new cluster" style="text;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=8;fontStyle=2;" vertex="1" parent="51">
+          <mxGeometry x="5" y="28" width="330" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="512" value="clusters/staging/&#xa;  infra.app.pipecd.yaml&#xa;  platform.app.pipecd.yaml&#xa;  apps.app.pipecd.yaml" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;fontSize=9;" vertex="1" parent="51">
+          <mxGeometry x="10" y="52" width="155" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="513" value="clusters/production/&#xa;  infra.app.pipecd.yaml&#xa;  platform.app.pipecd.yaml&#xa;  apps.app.pipecd.yaml" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;fontSize=9;" vertex="1" parent="51">
+          <mxGeometry x="175" y="52" width="155" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="514" value="Bootstrap: tells PipeCD which apps to manage in each cluster" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d79b00;strokeColor=#b46504;fontColor=#ffffff;fontSize=8;fontStyle=2;" vertex="1" parent="51">
+          <mxGeometry x="10" y="145" width="320" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 1 -->
+        <mxCell id="52" value="Layer 1 — infrastructure/" style="swimlane;startSize=22;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=10;" vertex="1" parent="50">
+          <mxGeometry x="360" y="38" width="330" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="521" value="Owner: Platform / SRE  |  Changes: rarely (tool upgrades)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=8;fontStyle=2;" vertex="1" parent="52">
+          <mxGeometry x="5" y="28" width="320" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="522" value="namespaces/     — all K8s namespaces&#xa;cert-manager/   — TLS certificates&#xa;ingress-nginx/  — HTTP routing&#xa;external-secrets/ — Vault bridge&#xa;  ClusterSecretStore → vault-backend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;fontSize=9;" vertex="1" parent="52">
+          <mxGeometry x="10" y="52" width="310" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 2 -->
+        <mxCell id="53" value="Layer 2 — platform/" style="swimlane;startSize=22;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=10;" vertex="1" parent="50">
+          <mxGeometry x="700" y="38" width="330" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="531" value="Owner: Platform / MLOps  |  Changes: tool version upgrades" style="text;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=8;fontStyle=2;" vertex="1" parent="53">
+          <mxGeometry x="5" y="28" width="320" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="532" value="vault/       — secret store (values.yaml + vault-init.sh)&#xa;mlflow/      — experiment tracking + registry&#xa;               (PostgreSQL backend + MinIO artifacts)&#xa;minio/       — S3-compat storage (mlflow + dvc buckets)&#xa;monitoring/  — Prometheus + Grafana dashboards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;fontSize=9;" vertex="1" parent="53">
+          <mxGeometry x="10" y="52" width="310" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Layer 3 -->
+        <mxCell id="54" value="Layer 3 — apps/" style="swimlane;startSize=22;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=10;" vertex="1" parent="50">
+          <mxGeometry x="1040" y="38" width="460" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="541" value="Owner: ML Engineering teams  |  Changes: every model PR" style="text;html=1;align=center;verticalAlign=middle;resizable=0;fontSize=8;fontStyle=2;" vertex="1" parent="54">
+          <mxGeometry x="5" y="28" width="450" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="542" value="_chart/ml-model/   — shared Helm chart (used by all models)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="54">
+          <mxGeometry x="10" y="52" width="440" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="543" value="house-price-predictor/&#xa;  values-staging.yaml      newTag: sha-abc  ← AUTO-UPDATED BY CI&#xa;  values-production.yaml   newTag: sha-abc  ← AUTO-UPDATED ON MERGE&#xa;  staging.app.pipecd.yaml  (K8S_SYNC strategy)&#xa;  production.app.pipecd.yaml (CANARY strategy)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;fontStyle=1;fontSize=9;" vertex="1" parent="54">
+          <mxGeometry x="10" y="88" width="440" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- ROW 3 — PIPECD                                                    -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <mxCell id="60" value="🔄 PipeCD — GitOps Continuous Delivery" style="swimlane;startSize=28;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="520" width="1510" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="61" value="Piped Agent — Staging&#xa;runs inside K8s cluster&#xa;polls Git every ~1 min&#xa;applies: helm template + kubectl apply" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="60">
+          <mxGeometry x="10" y="38" width="250" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="62" value="Piped Agent — Production&#xa;runs inside K8s cluster&#xa;triggered on merge to main&#xa;executes canary pipeline steps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="60">
+          <mxGeometry x="280" y="38" width="250" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="63" value="PipeCD Control Plane&#xa;Pipeline visibility + logs&#xa;Manual Approval UI&#xa;Rollback triggering" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffcccc;strokeColor=#b85450;fontStyle=1;fontSize=9;" vertex="1" parent="60">
+          <mxGeometry x="560" y="38" width="220" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="64" value="bootstrap-cluster.sh&#xa;Recreates full environment from Git&#xa;namespaces → cert-manager → ingress →&#xa;ESO → Vault → MLflow → MinIO → Piped" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=2;fontSize=9;" vertex="1" parent="60">
+          <mxGeometry x="810" y="38" width="270" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="65" value="GitOps Principle:&#xa;Git = only source of truth&#xa;No kubectl by hand&#xa;Every change via PR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b85450;strokeColor=#ae4132;fontColor=#ffffff;fontStyle=1;fontSize=9;" vertex="1" parent="60">
+          <mxGeometry x="1110" y="38" width="210" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- ROW 4 — KUBERNETES STAGING                                         -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <mxCell id="70" value="☸️ Kubernetes — Staging Cluster (namespace: mlops-staging)" style="swimlane;startSize=28;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="700" width="720" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="700" value="Deploy Strategy: K8S_SYNC — direct apply, no traffic split" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#82b366;strokeColor=#6d9b3a;fontColor=#ffffff;fontStyle=1;fontSize=10;" vertex="1" parent="70">
+          <mxGeometry x="10" y="36" width="700" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- Secret Layer -->
+        <mxCell id="71" value="🔐 Vault Pod&#xa;(infra-system ns)&#xa;Stores actual secrets&#xa;K8s ServiceAccount auth" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="70">
+          <mxGeometry x="10" y="76" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="72" value="🔑 ESO Pod&#xa;External Secrets Operator&#xa;Authenticates to Vault via&#xa;K8s ServiceAccount token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="70">
+          <mxGeometry x="200" y="76" width="170" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="73" value="🔒 K8s Secrets&#xa;mlflow-db-credentials&#xa;minio-credentials&#xa;(created by ESO, never in Git)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="70">
+          <mxGeometry x="410" y="76" width="295" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Platform Services -->
+        <mxCell id="74" value="📊 MLflow Pod&#xa;Experiment Tracking&#xa;Model Registry&#xa;backend: PostgreSQL&#xa;artifacts: MinIO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="70">
+          <mxGeometry x="10" y="195" width="160" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="75" value="🗃️ PostgreSQL Pod&#xa;MLflow metadata&#xa;(params, metrics,&#xa;run history)&#xa;persists pod restarts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="70">
+          <mxGeometry x="190" y="195" width="160" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="76" value="🪣 MinIO Pod&#xa;S3-compatible storage&#xa;buckets:&#xa;  mlflow-artifacts&#xa;  dvc-store" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="70">
+          <mxGeometry x="370" y="195" width="155" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="77" value="📈 Monitoring&#xa;Prometheus + Grafana&#xa;ML latency dashboards&#xa;model-latency.json" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;" vertex="1" parent="70">
+          <mxGeometry x="545" y="195" width="160" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- Model Pod -->
+        <mxCell id="78" value="🤖 house-price-predictor Pod&#xa;Image: ghcr.io/org/house-price-predictor:sha-abc&#xa;FastAPI  /health  /predict  /info&#xa;Loads model from MLflow Registry (Production stage)&#xa;8 features → RandomForestRegressor → price prediction" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=10;" vertex="1" parent="70">
+          <mxGeometry x="10" y="345" width="700" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Staging endpoint -->
+        <mxCell id="79" value="✅  http://staging.model.yourdomain.com   (via ingress-nginx)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#82b366;strokeColor=#6d9b3a;fontColor=#ffffff;fontStyle=1;fontSize=10;" vertex="1" parent="70">
+          <mxGeometry x="10" y="448" width="700" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- DVC training note -->
+        <mxCell id="780" value="CI runs: dvc repro → MLflow logs runs → model promoted to Registry → pod loads on startup" style="text;html=1;align=center;fontSize=9;fontStyle=2;fontColor=#444444;" vertex="1" parent="70">
+          <mxGeometry x="10" y="492" width="700" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- Staging internal arrows -->
+        <mxCell id="e_v1" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="71" target="72" parent="70">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_v2" value="creates" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="72" target="73" parent="70">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_v3" value="env vars" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="73" target="74" parent="70">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pg" value="metadata" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="75" target="74" parent="70">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_minio" value="artifacts" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="76" target="74" parent="70">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mlf" value="load model" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="74" target="78" parent="70">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- ROW 4 — KUBERNETES PRODUCTION                                      -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <mxCell id="80" value="☸️ Kubernetes — Production Cluster (namespace: mlops-production)" style="swimlane;startSize=28;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="810" y="700" width="720" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="800" value="Deploy Strategy: Canary Rollout — controlled traffic split with manual approval" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b85450;strokeColor=#ae4132;fontColor=#ffffff;fontStyle=1;fontSize=10;" vertex="1" parent="80">
+          <mxGeometry x="10" y="36" width="700" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- Canary Step 1 -->
+        <mxCell id="81" value="Step 1: K8S_CANARY_ROLLOUT&#xa;20% pods = new version&#xa;80% pods = old version&#xa;Real traffic split via&#xa;ingress-nginx weights" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="80">
+          <mxGeometry x="10" y="80" width="195" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- Canary Step 2 -->
+        <mxCell id="82" value="Step 2: WAIT_APPROVAL&#xa;ML team reviews metrics:&#xa;• Latency (Grafana board)&#xa;• Error rate&#xa;• Model prediction drift&#xa;• Business KPIs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;" vertex="1" parent="80">
+          <mxGeometry x="225" y="80" width="195" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- Manual Approval -->
+        <mxCell id="83" value="👤 Manual Approval&#xa;PipeCD UI" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ff8000;strokeColor=#d6b656;fontColor=#ffffff;fontStyle=1;fontSize=10;" vertex="1" parent="80">
+          <mxGeometry x="440" y="80" width="180" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- Full Rollout -->
+        <mxCell id="84" value="✅ Step 3a: K8S_PRIMARY_ROLLOUT&#xa;100% pods = new version&#xa;↓&#xa;Step 3b: K8S_CANARY_CLEAN&#xa;Remove canary pods" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=9;" vertex="1" parent="80">
+          <mxGeometry x="10" y="230" width="260" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- Rollback -->
+        <mxCell id="85" value="❌ Auto ROLLBACK&#xa;Restore old version&#xa;triggered on:&#xa;• Timeout exceeded&#xa;• Manual rejection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=9;" vertex="1" parent="80">
+          <mxGeometry x="360" y="230" width="220" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- Platform note in prod -->
+        <mxCell id="86" value="Same platform stack in production:  Vault + ESO + MLflow + PostgreSQL + MinIO + Monitoring&#xa;Vault runs in HA mode (Raft) for production. Standalone mode for staging." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;fontStyle=2;" vertex="1" parent="80">
+          <mxGeometry x="10" y="380" width="700" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Production endpoint -->
+        <mxCell id="87" value="✅  https://model.yourdomain.com   (Production — 100% traffic after approval)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#82b366;strokeColor=#6d9b3a;fontColor=#ffffff;fontStyle=1;fontSize=10;" vertex="1" parent="80">
+          <mxGeometry x="10" y="448" width="700" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- Rollback note -->
+        <mxCell id="88" value="Rollback = git revert PR → PipeCD sees new tag → auto-deploys old image. Zero manual kubectl." style="text;html=1;align=center;fontSize=9;fontStyle=2;fontColor=#444444;" vertex="1" parent="80">
+          <mxGeometry x="10" y="492" width="700" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- Production canary arrows -->
+        <mxCell id="e_c1" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="81" target="82" parent="80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c2" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="82" target="83" parent="80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c3" value="✅ Approved" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="83" target="84" parent="80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c4" value="❌ Rejected / Timeout" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="83" target="85" parent="80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- SECRET FLOW PANEL (right side)                                    -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <mxCell id="90" value="🔐 Secret Flow — Cloud-Agnostic" style="swimlane;startSize=26;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1580" y="210" width="290" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="91" value="Git — zero secret values stored&#xa;ClusterSecretStore CRD&#xa;ExternalSecret CRDs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="90">
+          <mxGeometry x="10" y="36" width="270" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="92" value="HashiCorp Vault&#xa;Stores actual passwords + keys&#xa;Works: on-premise, AWS, GCP, Azure&#xa;Auth: K8s ServiceAccount token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="90">
+          <mxGeometry x="10" y="116" width="270" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="93" value="External Secrets Operator&#xa;Reads Vault → writes K8s Secrets&#xa;refreshInterval: 1h&#xa;creationPolicy: Owner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="90">
+          <mxGeometry x="10" y="206" width="270" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="94" value="K8s Secrets&#xa;mlflow-db-credentials&#xa;minio-credentials&#xa;(ESO-managed, encrypted at rest)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="90">
+          <mxGeometry x="10" y="296" width="270" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="95" value="Pod env vars&#xa;DB_PASSWORD, MINIO_ACCESS_KEY&#xa;injected at runtime via secretKeyRef&#xa;never written to disk" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="90">
+          <mxGeometry x="10" y="386" width="270" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="96" value="Switch cloud = change 1 file&#xa;(ClusterSecretStore only)&#xa;All ExternalSecret CRDs → unchanged" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#9673a6;strokeColor=#7a5f8a;fontColor=#ffffff;fontStyle=1;fontSize=9;" vertex="1" parent="90">
+          <mxGeometry x="10" y="465" width="270" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Secret flow inner arrows -->
+        <mxCell id="e_s1" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="91" target="92" parent="90">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s2" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="92" target="93" parent="90">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s3" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="93" target="94" parent="90">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s4" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="94" target="95" parent="90">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- LEGEND                                                             -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <mxCell id="99" value="Legend" style="swimlane;startSize=24;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontStyle=1;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1580" y="780" width="290" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="L1" value="GitHub Actions CI/CD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="99">
+          <mxGeometry x="10" y="32" width="270" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="L2" value="GitOps Repo / Config Layers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;" vertex="1" parent="99">
+          <mxGeometry x="10" y="66" width="270" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="L3" value="Platform Services (Vault / MLflow / MinIO)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;" vertex="1" parent="99">
+          <mxGeometry x="10" y="100" width="270" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="L4" value="Staging / Healthy / Model Pod" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;" vertex="1" parent="99">
+          <mxGeometry x="10" y="134" width="270" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="L5" value="Production Canary / PipeCD / Rollback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="99">
+          <mxGeometry x="10" y="168" width="270" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- CROSS-CONTAINER EDGES (Main flow arrows)                           -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+
+        <!-- Developer → GitHub PR -->
+        <mxCell id="E1" value="" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="10" target="20" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- GitHub PR → CI Pipeline -->
+        <mxCell id="E2" value="triggers CI" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="20" target="30" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- CI Docker step → GHCR -->
+        <mxCell id="E3" value="push image" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="33" target="40" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="170" />
+              <mxPoint x="1400" y="170" />
+              <mxPoint x="1400" y="77" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- CI update GitOps step → Layer 3 apps values file -->
+        <mxCell id="E4" value="git commit&#xa;update newTag" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="34" target="543" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1220" y="175" />
+              <mxPoint x="1220" y="355" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- values-staging → PipeCD Staging Piped (polls) -->
+        <mxCell id="E5" value="Piped polls every ~1 min" style="edgeStyle=orthogonalEdgeStyle;dashed=1;fontSize=9;" edge="1" source="543" target="61" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1290" y="490" />
+              <mxPoint x="135" y="490" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- values-production → PipeCD Production Piped (merge to main) -->
+        <mxCell id="E6" value="merge to main → triggers" style="edgeStyle=orthogonalEdgeStyle;dashed=1;fontSize=9;" edge="1" source="543" target="62" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1290" y="510" />
+              <mxPoint x="405" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- PipeCD Staging → K8s Staging -->
+        <mxCell id="E7" value="helm template&#xa;+ kubectl apply" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="61" target="70" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- PipeCD Production → K8s Production -->
+        <mxCell id="E8" value="canary pipeline" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="62" target="80" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- GHCR → Model Pod in Staging (image pull) -->
+        <mxCell id="E9" value="pull image :sha-abc" style="edgeStyle=orthogonalEdgeStyle;dashed=1;fontSize=9;" edge="1" source="40" target="78" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1400" y="800" />
+              <mxPoint x="380" y="800" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- GHCR → Production pods (image pull) -->
+        <mxCell id="E10" value="pull image :sha-abc" style="edgeStyle=orthogonalEdgeStyle;dashed=1;fontSize=9;" edge="1" source="40" target="81" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1400" y="820" />
+              <mxPoint x="900" y="820" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

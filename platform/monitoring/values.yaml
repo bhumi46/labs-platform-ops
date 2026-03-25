@@ -1,0 +1,45 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Monitoring Stack: Prometheus + Grafana
+#
+# Uses kube-prometheus-stack Helm chart (industry standard)
+# Install: helm install monitoring prometheus-community/kube-prometheus-stack
+#
+# What gets monitored:
+#   Infrastructure:  CPU, memory, pod restarts, node health
+#   ML-specific:     prediction latency, request count, drift score (custom metrics)
+# ──────────────────────────────────────────────────────────────────────────────
+
+grafana:
+  enabled: true
+  ingress:
+    enabled: true
+    hosts: ["grafana.yourdomain.com"]
+  # Dashboards auto-loaded from ConfigMaps (see ml-dashboards/)
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard   # any ConfigMap with this label is loaded
+
+prometheus:
+  enabled: true
+  prometheusSpec:
+    # Scrape custom metrics from ML serving pods
+    additionalScrapeConfigs:
+      - job_name: ml-models
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [mlops-staging, mlops-production]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+
+alertmanager:
+  enabled: true
+  config:
+    receivers:
+      - name: slack-mlops
+        slack_configs:
+          - api_url: "YOUR_SLACK_WEBHOOK"
+            channel: "#mlops-alerts"

@@ -1,0 +1,20 @@
+apiVersion: pipecd.dev/v1beta1
+kind: KubernetesApp
+spec:
+  name: house-price-predictor-staging
+  labels:
+    env: staging
+    team: mlops
+    model: house-price-predictor
+  input:
+    helmChart:
+      path: apps/_chart/ml-model
+    helmOptions:
+      valueFiles:
+        - apps/house-price-predictor/values.yaml
+        - apps/house-price-predictor/values-staging.yaml
+    autoRollback: true
+  pipeline:
+    stages:
+      - name: K8S_SYNC
+        desc: "Deploy to staging"

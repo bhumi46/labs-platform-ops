@@ -1,0 +1,58 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# HashiCorp Vault — Cloud-Agnostic Secret Store
+#
+# Vault runs INSIDE your Kubernetes cluster.
+# Works identically on: on-premise, AWS, GCP, Azure, bare-metal.
+#
+# Install:
+#   helm repo add hashicorp https://helm.releases.hashicorp.com
+#   helm install vault hashicorp/vault -f values.yaml -n infra-system
+#
+# WHY VAULT over cloud-native secret managers:
+#   AWS Secrets Manager  → only on AWS
+#   GCP Secret Manager   → only on GCP
+#   Azure Key Vault      → only on Azure
+#   HashiCorp Vault      → works EVERYWHERE, same API, same workflow
+# ──────────────────────────────────────────────────────────────────────────────
+
+server:
+  # Standalone mode for dev/staging. Use HA mode for production.
+  standalone:
+    enabled: true
+    config: |
+      ui = true
+      listener "tcp" {
+        tls_disable = 1
+        address     = "[::]:8200"
+      }
+      # Storage backend — file for dev, Consul/Raft for production
+      storage "file" {
+        path = "/vault/data"
+      }
+
+  # Persistent storage so secrets survive pod restarts
+  dataStorage:
+    enabled: true
+    size: 10Gi
+    storageClass: null   # uses cluster default storage class
+
+  # Vault UI available at vault.yourdomain.com
+  ingress:
+    enabled: true
+    annotations:
+      kubernetes.io/ingress.class: nginx
+    hosts:
+      - host: vault.yourdomain.com
+        paths: [/]
+
+  # Kubernetes auth — allows pods to authenticate with Vault using their K8s service account
+  # This is how External Secrets Operator talks to Vault (no static credentials)
+  authDelegator:
+    enabled: true
+
+# Vault Agent Injector — optional, for injecting secrets as files into pods
+injector:
+  enabled: false   # We use External Secrets Operator instead (cleaner)
+
+ui:
+  enabled: true

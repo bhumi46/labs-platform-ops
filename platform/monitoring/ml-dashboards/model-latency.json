@@ -1,0 +1,40 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "annotations": { "list": [] },
+  "description": "ML Model Serving — Prediction latency and request rate per model",
+  "panels": [
+    {
+      "title": "Prediction Latency (p99) by Model",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{job='ml-models', path='/predict'}[5m])) by (le, app))",
+          "legendFormat": "{{app}}"
+        }
+      ]
+    },
+    {
+      "title": "Predictions per Second by Model",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{job='ml-models', path='/predict'}[5m])) by (app)",
+          "legendFormat": "{{app}}"
+        }
+      ]
+    },
+    {
+      "title": "Model Error Rate (5xx)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{job='ml-models', status=~'5..'}[5m])) by (app)",
+          "legendFormat": "{{app}} errors"
+        }
+      ]
+    }
+  ],
+  "title": "ML Models — Serving Dashboard",
+  "uid": "ml-serving-dashboard"
+}

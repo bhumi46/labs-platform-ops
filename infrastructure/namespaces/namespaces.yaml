@@ -1,0 +1,52 @@
+# All namespaces defined in one place.
+# Rule: Never create a namespace with kubectl directly — define it here.
+# If it's not here, it doesn't exist (GitOps principle).
+
+# ── ML Application namespaces ─────────────────────────────────────────────────
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mlops-staging
+  labels:
+    env: staging
+    team: mlops
+    managed-by: gitops
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mlops-production
+  labels:
+    env: production
+    team: mlops
+    managed-by: gitops
+
+# ── Platform services namespace ───────────────────────────────────────────────
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mlops-platform
+  labels:
+    component: platform
+    managed-by: gitops
+
+# ── Infrastructure namespace ──────────────────────────────────────────────────
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: infra-system
+  labels:
+    component: infrastructure
+    managed-by: gitops
+
+# ── PipeCD agent namespace ────────────────────────────────────────────────────
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pipecd-system
+  labels:
+    component: cd
+    managed-by: gitops
